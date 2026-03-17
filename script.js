@@ -126,173 +126,6 @@ function initSmoothScroll() {
     });
   });
 }
-
-// === Contact Form Validation and JSON Storage ===
-function initContactForm() {
-  const contactForm = document.querySelector('.contact-form form');
-  
-  if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      
-      const nameInput = contactForm.querySelector('input[name="name"]');
-      const emailInput = contactForm.querySelector('input[name="email"]');
-      const messageInput = contactForm.querySelector('textarea[name="message"]');
-      
-      let isValid = true;
-      
-      // Reset previous error styles
-      [nameInput, emailInput, messageInput].forEach(input => {
-        if (input) {
-          input.style.borderColor = '';
-        }
-      });
-      
-      // Validate name
-      if (!nameInput || nameInput.value.trim() === '') {
-        isValid = false;
-        if (nameInput) {
-          nameInput.style.borderColor = '#ff4444';
-          nameInput.focus();
-        }
-      }
-      
-      // Validate email
-      if (!emailInput || !emailInput.value.includes('@') || emailInput.value.trim() === '') {
-        isValid = false;
-        if (emailInput) {
-          emailInput.style.borderColor = '#ff4444';
-          if (isValid || !nameInput || nameInput.value.trim() !== '') {
-            emailInput.focus();
-          }
-        }
-      }
-      
-      // Validate message
-      if (!messageInput || messageInput.value.trim() === '') {
-        isValid = false;
-        if (messageInput) {
-          messageInput.style.borderColor = '#ff4444';
-          if (isValid || (!nameInput || nameInput.value.trim() !== '') && (!emailInput || emailInput.value.includes('@'))) {
-            messageInput.focus();
-          }
-        }
-      }
-      
-      if (isValid) {
-        const messageData = {
-          name: nameInput.value.trim(),
-          email: emailInput.value.trim(),
-          message: messageInput.value.trim(),
-          timestamp: new Date().toISOString(),
-          date: new Date().toLocaleString()
-        };
-        
-        // Store message
-        const stored = storeMessage(messageData);
-        if (stored) {
-          saveMessagesToJSON();
-          
-          // Show alert box
-          alert('Message sent successfully! Your message has been saved.');
-          
-          showFormSuccess(contactForm);
-          contactForm.reset();
-        }
-      } else {
-        alert('Please fill in all fields correctly.');
-      }
-    });
-  }
-}
-
-// === Store Message in localStorage and prepare JSON ===
-function storeMessage(messageData) {
-  try {
-    // Get existing messages from localStorage
-    let messages = [];
-    const storedMessages = localStorage.getItem('portfolioMessages');
-    
-    if (storedMessages) {
-      try {
-        messages = JSON.parse(storedMessages);
-        // Ensure it's an array
-        if (!Array.isArray(messages)) {
-          messages = [];
-        }
-      } catch (parseError) {
-        console.error('Error parsing stored messages:', parseError);
-        messages = [];
-      }
-    }
-    
-    // Add new message
-    messages.push(messageData);
-    
-    // Store back to localStorage
-    localStorage.setItem('portfolioMessages', JSON.stringify(messages));
-    
-    // Also update/create messages.json file structure
-    updateMessagesJSON(messages);
-    
-    // Verify storage
-    const verify = localStorage.getItem('portfolioMessages');
-    if (verify) {
-      console.log('Message stored successfully. Total messages:', messages.length);
-      return true;
-    } else {
-      console.error('Failed to verify message storage');
-      return false;
-    }
-  } catch (error) {
-    console.error('Error storing message:', error);
-    alert('Error saving message. Please try again.');
-    return false;
-  }
-}
-
-// === Update/Create messages.json file structure ===
-function updateMessagesJSON(messages) {
-  try {
-    // Create JSON structure and store in localStorage for easy export
-    const jsonData = {
-      messages: messages,
-      total: messages.length,
-      lastUpdated: new Date().toISOString()
-    };
-    
-    // Store the JSON structure in localStorage for easy export
-    localStorage.setItem('messagesJSON', JSON.stringify(jsonData, null, 2));
-    
-    console.log(`Message stored. Total messages: ${messages.length}`);
-  } catch (error) {
-    console.error('Error updating messages JSON:', error);
-  }
-}
-
-// === Save messages to JSON automatically ===
-function saveMessagesToJSON() {
-  try {
-    const stored = localStorage.getItem('portfolioMessages');
-    const messages = stored ? JSON.parse(stored) : [];
-    const jsonData = {
-      messages: messages,
-      total: messages.length,
-      lastUpdated: new Date().toISOString()
-    };
-    
-    // Store JSON structure in localStorage for easy access
-    localStorage.setItem('messagesJSON', JSON.stringify(jsonData, null, 2));
-    
-    // Also store in a format that can be easily retrieved
-    localStorage.setItem('portfolioMessagesJSON', JSON.stringify(jsonData));
-    
-    console.log('Messages saved to JSON automatically. Total messages:', messages.length);
-  } catch (err) {
-    console.error('Error saving messages to JSON', err);
-  }
-}
-
  
 
 // === Image Lightbox Functionality ===
@@ -455,36 +288,6 @@ function initCopyToClipboard() {
   });
 }
 
-// === Enhanced Form Success Feedback ===
-function showFormSuccess(form) {
-  // Remove existing success message
-  const existingSuccess = form.querySelector('.form-success');
-  if (existingSuccess) {
-    existingSuccess.remove();
-  }
-
-  const successDiv = document.createElement('div');
-  successDiv.className = 'form-success show';
-  successDiv.innerHTML = `
-    <span class="form-success-icon">✓</span>
-    <h3>Message Sent Successfully!</h3>
-    <p>Your message has been saved. I'll get back to you soon.</p>
-  `;
-  
-  form.appendChild(successDiv);
-  
-  // Scroll to success message
-  setTimeout(() => {
-    successDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }, 100);
-  
-  // Hide after 5 seconds
-  setTimeout(() => {
-    successDiv.classList.remove('show');
-    setTimeout(() => successDiv.remove(), 300);
-  }, 5000);
-}
-
 // === Page Transition ===
 function initPageTransitions() {
   // Add transition on page load
@@ -553,7 +356,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initScrollAnimations();
   initMobileMenu();
   initSmoothScroll();
-  initContactForm();
   initLightbox();
   initBackToTop();
   initCopyToClipboard();
@@ -561,7 +363,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initAnimatedCounter();
   
   // Add reveal class to elements that should animate on scroll
-  const elementsToReveal = document.querySelectorAll('.work-card, .about-card, .contact-form, .portfolio-section, .portfolio-image');
+  const elementsToReveal = document.querySelectorAll('.work-card, .about-card, .portfolio-section, .portfolio-image');
   elementsToReveal.forEach(el => {
     if (!el.classList.contains('reveal')) {
       el.classList.add('reveal');
